@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Microsoft Financial Dashboard 2015–2025</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+<style>
+  :root {
+    --ms-blue: #0078D4;
+    --ms-blue-dark: #005A9E;
+    --ms-blue-light: #C7E0F4;
+    --ms-green: #107C10;
+    --ms-green-light: #DFF6DD;
+    --ms-orange: #CA5010;
+    --ms-orange-light: #FDCFB4;
+    --ms-purple: #5C2D91;
+    --ms-purple-light: #E8D5F5;
+    --ms-teal: #008272;
+    --ms-teal-light: #BDE7E2;
+    --ms-red: #D13438;
+    --ms-red-light: #FDE7E9;
+    --ms-yellow: #FFC83D;
+    --bg-main: #F3F2F1;
+    --bg-card: #FFFFFF;
+    --bg-sidebar: #292929;
+    --text-primary: #201F1E;
+    --text-secondary: #605E5C;
+    --text-light: #A19F9D;
+    --border: #EDEBE9;
+    --shadow: 0 2px 8px rgba(0,0,0,0.10);
+    --radius: 4px;
+    --nav-height: 56px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg-main); color: var(--text-primary); min-height: 100vh; overflow-x: hidden; }
+
+  /* TOP NAV */
+  .topnav {
+    position: fixed; top: 0; left: 0; right: 0; height: var(--nav-height);
+    background: #1E1E1E; display: flex; align-items: center; z-index: 200;
+    border-bottom: 1px solid #333; gap: 0;
+  }
+  .topnav-logo {
+    display: flex; align-items: center; gap: 10px; padding: 0 20px;
+    border-right: 1px solid #444; height: 100%;
+  }
+  .topnav-logo svg { width: 20px; height: 20px; }
+  .topnav-logo span { color: #fff; font-size: 14px; font-weight: 600; letter-spacing: 0.2px; }
+  .topnav-title { color: #ccc; font-size: 13px; padding: 0 20px; flex: 1; }
+  .topnav-title strong { color: #fff; }
+  .topnav-right { display: flex; align-items: center; gap: 12px; padding: 0 20px; }
+  .badge-live { background: var(--ms-green); color: #fff; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; letter-spacing: 0.5px; }
+  .topnav-date { color: #888; font-size: 11px; }
+
+  /* SIDEBAR */
+  .sidebar {
+    position: fixed; left: 0; top: var(--nav-height); bottom: 0; width: 56px;
+    background: #1E1E1E; display: flex; flex-direction: column; align-items: center;
+    padding: 12px 0; gap: 4px; z-index: 100; border-right: 1px solid #333;
+  }
+  .sidebar-btn {
+    width: 44px; height: 44px; border-radius: 4px; border: none; background: transparent;
+    color: #888; cursor: pointer; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 3px; transition: all 0.15s; font-size: 9px; font-weight: 600;
+    letter-spacing: 0.3px; text-transform: uppercase; position: relative;
+  }
+  .sidebar-btn svg { width: 18px; height: 18px; }
+  .sidebar-btn:hover { background: #333; color: #ccc; }
+  .sidebar-btn.active { background: var(--ms-blue); color: #fff; }
+  .sidebar-btn span { font-size: 8px; }
+  .sidebar-sep { width: 28px; height: 1px; background: #333; margin: 4px 0; }
+
+  /* MAIN CONTENT */
+  .main { margin-left: 56px; margin-top: var(--nav-height); padding: 0; min-height: calc(100vh - var(--nav-height)); }
+
+  /* PAGE HEADER */
+  .page-header {
+    background: #fff; border-bottom: 1px solid var(--border);
+    padding: 14px 24px 0; display: flex; flex-direction: column; gap: 0;
+  }
+  .page-breadcrumb { font-size: 11px; color: var(--text-light); margin-bottom: 6px; }
+  .page-breadcrumb span { color: var(--ms-blue); cursor: pointer; }
+  .page-title-row { display: flex; align-items: flex-end; justify-content: space-between; }
+  .page-title { font-size: 20px; font-weight: 700; color: var(--text-primary); }
+  .page-subtitle { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+  .page-tabs { display: flex; gap: 0; margin-top: 10px; }
+  .page-tab {
+    padding: 8px 20px; font-size: 13px; color: var(--text-secondary); cursor: pointer;
+    border-bottom: 3px solid transparent; transition: all 0.15s; font-weight: 500; white-space: nowrap;
+  }
+  .page-tab:hover { color: var(--text-primary); background: var(--bg-main); }
+  .page-tab.active { color: var(--ms-blue); border-bottom-color: var(--ms-blue); font-weight: 600; }
+
+  /* FILTER BAR */
+  .filter-bar {
+    background: #fff; border-bottom: 1px solid var(--border);
+    padding: 10px 24px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .filter-label { font-size: 12px; color: var(--text-secondary); font-weight: 600; }
+  .year-pills { display: flex; gap: 4px; flex-wrap: wrap; }
+  .year-pill {
+    padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600;
+    cursor: pointer; border: 1.5px solid var(--border); color: var(--text-secondary);
+    background: #fff; transition: all 0.12s; user-select: none;
+  }
+  .year-pill:hover { border-color: var(--ms-blue); color: var(--ms-blue); }
+  .year-pill.active { background: var(--ms-blue); color: #fff; border-color: var(--ms-blue); }
+  .filter-sep { width: 1px; height: 24px; background: var(--border); margin: 0 4px; }
+  .filter-right { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+  .unit-note { font-size: 11px; color: var(--text-light); background: var(--bg-main); padding: 4px 10px; border-radius: 20px; }
+
+  /* PAGE BODY */
+  .page-body { padding: 20px 24px; display: none; }
+  .page-body.active { display: block; }
+
+  /* KPI CARDS ROW */
+  .kpi-row { display: grid; gap: 12px; margin-bottom: 16px; }
+  .kpi-row-5 { grid-template-columns: repeat(5, 1fr); }
+  .kpi-row-4 { grid-template-columns: repeat(4, 1fr); }
+  .kpi-row-3 { grid-template-columns: repeat(3, 1fr); }
+  .kpi-card {
+    background: var(--bg-card); border-radius: var(--radius); padding: 14px 16px;
+    box-shadow: var(--shadow); border-left: 4px solid var(--ms-blue); position: relative;
+    overflow: hidden; cursor: default;
+  }
+  .kpi-card::after {
+    content: ''; position: absolute; right: -20px; top: -20px;
+    width: 80px; height: 80px; border-radius: 50%; opacity: 0.06;
+    background: currentColor;
+  }
+  .kpi-card.green { border-left-color: var(--ms-green); }
+  .kpi-card.orange { border-left-color: var(--ms-orange); }
+  .kpi-card.purple { border-left-color: var(--ms-purple); }
+  .kpi-card.teal { border-left-color: var(--ms-teal); }
+  .kpi-card.red { border-left-color: var(--ms-red); }
+  .kpi-label { font-size: 11px; color: var(--text-light); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .kpi-value { font-size: 22px; font-weight: 700; color: var(--text-primary); letter-spacing: -0.5px; }
+  .kpi-value small { font-size: 13px; font-weight: 500; color: var(--text-secondary); }
+  .kpi-change { font-size: 11px; font-weight: 600; margin-top: 4px; display: flex; align-items: center; gap: 3px; }
+  .kpi-change.pos { color: var(--ms-green); }
+  .kpi-change.neg { color: var(--ms-red); }
+  .kpi-change.neu { color: var(--text-light); }
+  .kpi-sparkline { position: absolute; bottom: 0; right: 0; opacity: 0.15; }
+
+  /* CHARTS GRID */
+  .charts-row { display: grid; gap: 16px; margin-bottom: 16px; }
+  .charts-row-2 { grid-template-columns: 1fr 1fr; }
+  .charts-row-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .charts-row-21 { grid-template-columns: 2fr 1fr; }
+  .charts-row-12 { grid-template-columns: 1fr 2fr; }
+  .chart-card {
+    background: var(--bg-card); border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 16px; display: flex; flex-direction: column; gap: 0;
+  }
+  .chart-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+  .chart-title { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+  .chart-subtitle { font-size: 11px; color: var(--text-light); margin-top: 2px; }
+  .chart-badge {
+    font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 20px;
+    background: var(--ms-blue-light); color: var(--ms-blue);
+  }
+  .chart-badge.green { background: var(--ms-green-light); color: var(--ms-green); }
+  .chart-badge.orange { background: var(--ms-orange-light); color: var(--ms-orange); }
+  .chart-badge.purple { background: var(--ms-purple-light); color: var(--ms-purple); }
+  .chart-body { position: relative; flex: 1; min-height: 0; }
+  .chart-body canvas { width: 100% !important; }
+
+  /* TABLE */
+  .table-card {
+    background: var(--bg-card); border-radius: var(--radius); box-shadow: var(--shadow);
+    overflow: hidden; margin-bottom: 16px;
+  }
+  .table-header { padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
+  .table-title { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+  .table-scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  thead tr { background: #F8F8F8; }
+  th { padding: 9px 14px; text-align: right; font-weight: 700; color: var(--text-secondary); font-size: 11px; text-transform: uppercase; letter-spacing: 0.3px; border-bottom: 2px solid var(--border); white-space: nowrap; }
+  th:first-child { text-align: left; }
+  td { padding: 8px 14px; text-align: right; border-bottom: 1px solid var(--border); color: var(--text-primary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td:first-child { text-align: left; font-weight: 600; color: var(--text-primary); }
+  tr:hover td { background: #F3F9FF; }
+  tr.subtotal td { background: #F8F8F8; font-weight: 700; }
+  tr.total td { background: #EBF3FC; font-weight: 700; color: var(--ms-blue); }
+  tr.section-head td { background: #F0F0F0; font-weight: 800; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-secondary); padding: 6px 14px; }
+  .pos-val { color: var(--ms-green); }
+  .neg-val { color: var(--ms-red); }
+  .heat-bar { display: inline-block; height: 6px; border-radius: 3px; min-width: 4px; vertical-align: middle; margin-left: 4px; }
+
+  /* WATERFALL */
+  .wf-row { display: flex; gap: 16px; margin-bottom: 16px; }
+
+  /* LEGEND */
+  .legend-row { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 6px; }
+  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text-secondary); }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #ccc; border-radius: 3px; }
+
+  /* RESPONSIVE */
+  @media (max-width: 1200px) {
+    .kpi-row-5 { grid-template-columns: repeat(3, 1fr); }
+    .charts-row-3 { grid-template-columns: 1fr 1fr; }
+    .charts-row-21 { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 900px) {
+    .kpi-row-5, .kpi-row-4 { grid-template-columns: repeat(2, 1fr); }
+    .charts-row-2, .charts-row-3 { grid-template-columns: 1fr; }
+  }
+
+  .margin-badge {
+    display: inline-block; font-size: 10px; font-weight: 700; padding: 1px 6px;
+    border-radius: 3px; margin-left: 4px; vertical-align: middle;
+  }
+  .margin-high { background: var(--ms-green-light); color: var(--ms-green); }
+  .margin-med { background: #FFF4CE; color: #6B4E00; }
+  .margin-low { background: var(--ms-red-light); color: var(--ms-red); }
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="topnav">
+  <div class="topnav-logo">
+    <svg viewBox="0 0 23 23" fill="none"><rect x="1" y="1" width="10" height="10" fill="#F25022"/><rect x="12" y="1" width="10" height="10" fill="#7FBA00"/><rect x="1" y="12" width="10" height="10" fill="#00A4EF"/><rect x="12" y="12" width="10" height="10" fill="#FFB900"/></svg>
+    <span>Microsoft · Financial Dashboard</span>
+  </div>
+  <div class="topnav-title">Annual Reports <strong>FY2015 – FY2025</strong> · 10-K Filings</div>
+  <div class="topnav-right">
+    <span class="badge-live">LIVE DATA</span>
+    <span class="topnav-date">Source: SEC 10-K Filings · All values in USD millions</span>
+  </div>
+</nav>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <button class="sidebar-btn active" onclick="switchPage('income')" id="nav-income" title="Income Statement">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+    <span>P&amp;L</span>
+  </button>
+  <button class="sidebar-btn" onclick="switchPage('cashflow')" id="nav-cashflow" title="Cash Flow">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+    <span>CASH</span>
+  </button>
+  <button class="sidebar-btn" onclick="switchPage('balance')" id="nav-balance" title="Balance Sheet">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+    <span>B/S</span>
+  </button>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+
+<!-- PAGE HEADER -->
+<div class="page-header">
+  <div class="page-breadcrumb">Microsoft Corporation · <span>Annual Reports</span> · FY2015–FY2025</div>
+  <div class="page-title-row">
+    <div>
+      <div class="page-title" id="page-main-title">Income Statement</div>
+      <div class="page-subtitle" id="page-sub-title">Revenue, Profitability & Earnings · Fiscal Years ended June 30</div>
+    </div>
+  </div>
+  <div class="page-tabs">
+    <div class="page-tab active" onclick="switchPage('income')" id="tab-income">Income Statement</div>
+    <div class="page-tab" onclick="switchPage('cashflow')" id="tab-cashflow">Cash Flow</div>
+    <div class="page-tab" onclick="switchPage('balance')" id="tab-balance">Balance Sheet</div>
+  </div>
+</div>
+
+<!-- FILTER BAR -->
+<div class="filter-bar">
+  <span class="filter-label">Fiscal Year</span>
+  <div class="year-pills" id="year-pills"></div>
+  <div class="filter-sep"></div>
+  <div class="filter-right">
+    <span class="unit-note">USD Millions · FY = July 1 – June 30</span>
+  </div>
+</div>
+
+<!-- ===== PAGE: INCOME STATEMENT ===== -->
+<div class="page-body active" id="page-income">
+
+  <div class="kpi-row kpi-row-5" id="is-kpis"></div>
+
+  <div class="charts-row charts-row-21">
+    <div class="chart-card">
+      <div class="chart-header">
+        <div><div class="chart-title">Revenue, Gross Profit & Net Income</div><div class="chart-subtitle">10-year trend · $B</div></div>
+        <span class="chart-badge">Trend</span>
+      </div>
+      <div class="chart-body" style="height:240px"><canvas id="c-revenue-trend"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-header">
+        <div><div class="chart-title">Margin Analysis</div><div class="chart-subtitle">Gross · Operating · Net %</div></div>
+        <span class="chart-badge green">Margins</span>
+      </div>
+      <div class="chart-body" style="height:240px"><canvas id="c-margins"></canvas></div>
+    </div>
+  </div>
+
+  <div class="charts-row charts-row-3">
+    <div class="chart-card">
+      <div class="chart-header">
+        <div><div class="chart-title">Operating Expense Breakdown</div><div class="chart-subtitle">R&D · S&M · G&A · $B</div></div>
+        <span class="chart-badge purple">OpEx</span>
+      </div>
+      <div class="chart-body" style="height:220px"><canvas id="c-opex"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-header">
+        <div><div class="chart-title">EPS Trend</div><div class="chart-subtitle">Basic &amp; Diluted · per share</div></div>
+        <span class="chart-badge orange">EPS</span>
+      </div>
+      <div class="chart-body" style="height:220px"><canvas id="c-eps"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-header">
+        <div><div class="chart-title">Revenue vs Operating Income</div><div class="chart-subtitle">YoY Growth %</div></div>
+        <span class="chart-badge green">Growth</span>
+      </div>
+      <div class="chart-body" style="height:220px"><canvas id="c-growth"></canvas></div>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-header">
+      <span class="table-title">Consolidated Income Statements · FY2015–FY2025 (USD Millions)</span>
+    </div>
+    <div class="table-scroll">
+      <table id="is-table"></table>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PAGE: CASH FLOW ===== -->
+<div class="page-body" id="page-cashflow">
+
+  <div class="kpi-row kpi-row-5" id="cf-kpis"></div>
+
+  <div class="charts-row charts-row-21">
+    <div class="chart-card">
+      <div class="chart-header">
+        <div><div class="chart-title">Cash Flow Waterfall</div><div class="chart-subtitle">Operating · Investing · Financing · $B</div></div>
+        <span class="chart-badge">Trend</span>
+      </div>
+      <div class="chart-body" style="height:240px"><canvas id="c-cf-trend"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-header">
+        <div><div class="chart-title">Free Cash Flow</div><div class="chart-subtitle">Operating CF − CapEx · $B</div></div>
+        <span class="chart-badge green">FCF</span>
+      </div>
+      <div class="chart-body" style="height:240px"><canvas id="c-fcf"></canvas></div>
+    </div>
+  </div>
+
+  <div class="charts-row charts-row-3">
+    <div class="chart-card">
+      <div class="chart-header">
+        <div><div class="chart-title">CapEx Growth</div><div class="chart-subtitle">Capital Expenditures · $B</div></div>
+        <span class="chart-badge orange">CapEx</span>
+      </div>
+      <div class="chart-body" style="height:220px"><canvas id="c-capex"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-header">
+        <div><div class="chart-title">FCF Yield vs Revenue</div><div class="chart-subtitle">FCF as % of Revenue</div></div>
+        <span class="chart-badge purple">FCF%</span>
+      </div>
+      <div class="chart-body" style="height:220px"><canvas id="c-fcf-margin"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-header">
+        <div><div class="chart-title">Cash Flow Composition</div><div class="chart-subtitle">Selected Year Breakdown</div></div>
+        <span class="chart-badge green">Mix</span>
+      </div>
+      <div class="chart-body" style="height:220px"><canvas id="c-cf-donut"></canvas></div>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-header">
+      <span class="table-title">Consolidated Cash Flow Statements · FY2015–FY2025 (USD Millions)</span>
+    </div>
+    <div class="table-scroll">
+      <table id="cf-table"></table>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PAGE: BALANCE SHEET ===== -->
+<div class="page-body" id="page-balance">
+
+  <div class="kpi-row kpi-row-5" id="bs-kpis"></div>
+
+  <div class="charts-row charts-row-21">
+    <div class="chart-card">
+      <div class="chart-header">
+        <div><div class="chart-title">Assets · Liabilities · Equity</div><div class="chart-subtitle">10-year stacked trend · $B</div></div>
+        <span class="chart-badge">Structure</span>
+      </div>
+      <div class="chart-body" style="height:240px"><canvas id="c-bs-stack"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-header">
+        <div><div class="chart-title">Balance Sheet Composition</div><div class="chart-subtitle">Selected Year · Asset Mix</div></div>
+        <span class="chart-badge green">Mix</span>
+      </div>
+      <div class="chart-body" style="height:240px"><canvas id="c-bs-donut"></canvas></div>
+    </div>
+  </div>
+
+  <div class="charts-row charts-row-3">
+    <div class="chart-card">
+      <div class="chart-header">
+        <div><div class="chart-title">Equity vs Long-term Debt</div><div class="chart-subtitle">Leverage trend · $B</div></div>
+        <span class="chart-badge orange">Leverage</span>
+      </div>
+      <div class="chart-body" style="height:220px"><canvas id="c-leverage"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-header">
+        <div><div class="chart-title">Cash & Investments</div><div class="chart-subtitle">Total liquid assets · $B</div></div>
+        <span class="chart-badge purple">Liquidity</span>
+      </div>
+      <div class="chart-body" style="height:220px"><canvas id="c-cash"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-header">
+        <div><div class="chart-title">Key Ratios</div><div class="chart-subtitle">Current Ratio · Debt/Equity</div></div>
+        <span class="chart-badge green">Ratios</span>
+      </div>
+      <div class="chart-body" style="height:220px"><canvas id="c-ratios"></canvas></div>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-header">
+      <span class="table-title">Consolidated Balance Sheets · FY2015–FY2025 (USD Millions)</span>
+    </div>
+    <div class="table-scroll">
+      <table id="bs-table"></table>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<script>
+Chart.register(ChartDataLabels);
+
+// ═══════════════════════════════════════════════
+//  FINANCIAL DATA (extracted from 10-K filings)
+// ═══════════════════════════════════════════════
+const DATA = {
+  FY2015: {
+    is: { rev:93580, cor:33038, gp:60542, rd:12046, sm:15713, ga:4611, oi:18161, ni:12193, epsB:1.49, epsD:1.48 },
+    cf: { op:29080, inv:-23001, fin:-9080, capex:-5944, fcf:23136 },
+    bs: { ta:176223, ca:124712, cash:5595, sti:90931, tcash:96526, cl:49858, tl:96140, eq:80083, ltd:27808 }
+  },
+  FY2016: {
+    is: { rev:85320, cor:32780, gp:52540, rd:11988, sm:14697, ga:4563, oi:20182, ni:16798, epsB:2.12, epsD:2.10 },
+    cf: { op:33325, inv:-23950, fin:-8393, capex:-8343, fcf:24982 },
+    bs: { ta:193694, ca:139660, cash:6510, sti:106730, tcash:113240, cl:59357, tl:121697, eq:71997, ltd:40783 }
+  },
+  FY2017: {
+    is: { rev:89950, cor:34261, gp:55689, rd:13037, sm:15539, ga:4481, oi:22326, ni:21204, epsB:2.74, epsD:2.71 },
+    cf: { op:39507, inv:-46781, fin:8408, capex:-8129, fcf:31378 },
+    bs: { ta:241086, ca:159851, cash:7663, sti:125318, tcash:132981, cl:64527, tl:168692, eq:72394, ltd:76073 }
+  },
+  FY2018: {
+    is: { rev:110360, cor:38353, gp:72007, rd:14726, sm:17469, ga:4754, oi:35058, ni:16571, epsB:2.15, epsD:2.13 },
+    cf: { op:43884, inv:-6061, fin:-33590, capex:-11632, fcf:32252 },
+    bs: { ta:258848, ca:169662, cash:11946, sti:121822, tcash:133768, cl:58488, tl:176130, eq:82718, ltd:72242 }
+  },
+  FY2019: {
+    is: { rev:125843, cor:42910, gp:82933, rd:16876, sm:18213, ga:4885, oi:42959, ni:39240, epsB:5.11, epsD:5.06 },
+    cf: { op:52185, inv:-15773, fin:-36887, capex:-13925, fcf:38260 },
+    bs: { ta:286556, ca:175552, cash:11356, sti:122463, tcash:133819, cl:69420, tl:184226, eq:102330, ltd:66662 }
+  },
+  FY2020: {
+    is: { rev:143015, cor:46078, gp:96937, rd:19269, sm:19598, ga:5111, oi:52959, ni:44281, epsB:5.82, epsD:5.76 },
+    cf: { op:60675, inv:-12223, fin:-46031, capex:-15441, fcf:45234 },
+    bs: { ta:301311, ca:181915, cash:13576, sti:122951, tcash:136527, cl:72310, tl:183007, eq:118304, ltd:59578 }
+  },
+  FY2021: {
+    is: { rev:168088, cor:52232, gp:115856, rd:20716, sm:20117, ga:5107, oi:69916, ni:61271, epsB:8.12, epsD:8.05 },
+    cf: { op:76740, inv:-27577, fin:-48486, capex:-20622, fcf:56118 },
+    bs: { ta:333779, ca:184406, cash:14224, sti:116110, tcash:130334, cl:88657, tl:191791, eq:141988, ltd:50074 }
+  },
+  FY2022: {
+    is: { rev:198270, cor:62650, gp:135620, rd:24512, sm:21825, ga:5900, oi:83383, ni:72738, epsB:9.70, epsD:9.65 },
+    cf: { op:89035, inv:-30311, fin:-58876, capex:-23886, fcf:65149 },
+    bs: { ta:364840, ca:169684, cash:13931, sti:90826, tcash:104757, cl:95082, tl:198298, eq:166542, ltd:47032 }
+  },
+  FY2023: {
+    is: { rev:211915, cor:65863, gp:146052, rd:27195, sm:22759, ga:7575, oi:88523, ni:72361, epsB:9.72, epsD:9.68 },
+    cf: { op:87582, inv:-22680, fin:-43935, capex:-28107, fcf:59475 },
+    bs: { ta:411976, ca:184257, cash:34704, sti:76558, tcash:111262, cl:104149, tl:205753, eq:206223, ltd:41990 }
+  },
+  FY2024: {
+    is: { rev:245122, cor:74114, gp:171008, rd:29510, sm:24456, ga:7609, oi:109433, ni:88136, epsB:11.86, epsD:11.80 },
+    cf: { op:118548, inv:-96970, fin:-37757, capex:-44477, fcf:74071 },
+    bs: { ta:512163, ca:159734, cash:18315, sti:57228, tcash:75543, cl:125286, tl:243686, eq:268477, ltd:42688 }
+  },
+  FY2025: {
+    is: { rev:281724, cor:87831, gp:193893, rd:32488, sm:25654, ga:7223, oi:128528, ni:101832, epsB:13.70, epsD:13.64 },
+    cf: { op:136162, inv:-72599, fin:-51699, capex:-64551, fcf:71611 },
+    bs: { ta:619003, ca:191131, cash:30242, sti:64323, tcash:94565, cl:141218, tl:275524, eq:343479, ltd:40152 }
+  }
+};
+
+const YEARS = Object.keys(DATA);
+const LABELS = YEARS.map(y => y.replace('FY','\'').replace('20',''));
+let selectedYear = 'FY2025';
+
+// ═══════════════ COLOR PALETTE ═══════════════
+const C = {
+  blue:    '#0078D4', blueA: 'rgba(0,120,212,0.15)',
+  green:   '#107C10', greenA: 'rgba(16,124,16,0.15)',
+  orange:  '#CA5010', orangeA: 'rgba(202,80,16,0.15)',
+  purple:  '#5C2D91', purpleA: 'rgba(92,45,145,0.15)',
+  teal:    '#008272', tealA: 'rgba(0,130,114,0.15)',
+  red:     '#D13438', redA:  'rgba(209,52,56,0.15)',
+  yellow:  '#FFB900', yellowA: 'rgba(255,185,0,0.15)',
+  gray:    '#A19F9D',
+};
+
+// ═══════════════ HELPERS ═══════════════
+function fmt(v, dec=1) {
+  if (v === null || v === undefined) return '—';
+  const abs = Math.abs(v);
+  if (abs >= 1000) return (v/1000).toFixed(dec) + 'B';
+  return v.toFixed(dec) + 'M';
+}
+function fmtM(v) {
+  if (v === null || v === undefined) return '—';
+  return (v >= 0 ? '' : '-') + '$' + Math.abs(v).toLocaleString();
+}
+function pct(v) { return v.toFixed(1) + '%'; }
+function arr(key) { return YEARS.map(y => DATA[y]); }
+
+function getChange(key, path, year) {
+  const yi = YEARS.indexOf(year);
+  if (yi <= 0) return null;
+  const prev = YEARS[yi-1];
+  const cur = getVal(DATA[year], path);
+  const prv = getVal(DATA[prev], path);
+  if (!prv) return null;
+  return ((cur - prv) / Math.abs(prv)) * 100;
+}
+function getVal(obj, path) {
+  return path.split('.').reduce((o, k) => o && o[k], obj);
+}
+
+// Chart defaults
+Chart.defaults.font.family = "'Segoe UI', sans-serif";
+Chart.defaults.font.size = 11;
+Chart.defaults.color = '#605E5C';
+Chart.defaults.plugins.datalabels.display = false;
+
+const chartInstances = {};
+function makeChart(id, config) {
+  if (chartInstances[id]) { chartInstances[id].destroy(); }
+  const ctx = document.getElementById(id);
+  if (!ctx) return;
+  chartInstances[id] = new Chart(ctx, config);
+  return chartInstances[id];
+}
+
+// ═══════════════ YEAR PILLS ═══════════════
+function buildYearPills() {
+  const container = document.getElementById('year-pills');
+  container.innerHTML = YEARS.map(y =>
+    `<div class="year-pill ${y===selectedYear?'active':''}" onclick="selectYear('${y}')">${y}</div>`
+  ).join('');
+}
+
+function selectYear(y) {
+  selectedYear = y;
+  buildYearPills();
+  renderAllKPIs();
+  updateDynamicCharts();
+}
+
+// ═══════════════ PAGE SWITCHING ═══════════════
+const pages = ['income','cashflow','balance'];
+const pageConfig = {
+  income:   { title:'Income Statement', sub:'Revenue, Profitability & Earnings · Fiscal Years ended June 30' },
+  cashflow: { title:'Cash Flow Statement', sub:'Operating · Investing · Financing Activities' },
+  balance:  { title:'Balance Sheet', sub:'Assets, Liabilities & Stockholders\' Equity · As of June 30' }
+};
+function switchPage(p) {
+  pages.forEach(pg => {
+    document.getElementById('page-'+pg).classList.toggle('active', pg===p);
+    document.getElementById('tab-'+pg).classList.toggle('active', pg===p);
+    document.getElementById('nav-'+pg).classList.toggle('active', pg===p);
+  });
+  document.getElementById('page-main-title').textContent = pageConfig[p].title;
+  document.getElementById('page-sub-title').textContent = pageConfig[p].sub;
+}
+
+// ═══════════════════════════════════════════════
+//  KPI CARDS
+// ═══════════════════════════════════════════════
+function kpiCard(label, value, change, colorClass, suffix='') {
+  const ch = change !== null ? change.toFixed(1) : null;
+  const arrow = ch > 0 ? '▲' : '▼';
+  const sign = ch > 0 ? 'pos' : 'neg';
+  return `<div class="kpi-card ${colorClass}">
+    <div class="kpi-label">${label}</div>
+    <div class="kpi-value">${value}${suffix?`<small> ${suffix}</small>`:''}</div>
+    ${ch !== null ? `<div class="kpi-change ${sign}">${arrow} ${Math.abs(ch)}% vs prior year</div>` : '<div class="kpi-change neu">Baseline year</div>'}
+  </div>`;
+}
+
+function renderAllKPIs() {
+  const d = DATA[selectedYear];
+  const yi = YEARS.indexOf(selectedYear);
+
+  // Income KPIs
+  document.getElementById('is-kpis').innerHTML = [
+    kpiCard('Revenue', '$'+Math.round(d.is.rev/1000*10)/10+'B', getChange(null,'is.rev',selectedYear), ''),
+    kpiCard('Gross Profit', '$'+Math.round(d.is.gp/1000*10)/10+'B', getChange(null,'is.gp',selectedYear), 'green'),
+    kpiCard('Operating Income', '$'+Math.round(d.is.oi/1000*10)/10+'B', getChange(null,'is.oi',selectedYear), 'teal'),
+    kpiCard('Net Income', '$'+Math.round(d.is.ni/1000*10)/10+'B', getChange(null,'is.ni',selectedYear), 'purple'),
+    kpiCard('Diluted EPS', '$'+d.is.epsD.toFixed(2), getChange(null,'is.epsD',selectedYear), 'orange'),
+  ].join('');
+
+  // Cash Flow KPIs
+  document.getElementById('cf-kpis').innerHTML = [
+    kpiCard('Operating CF', '$'+Math.round(d.cf.op/1000*10)/10+'B', getChange(null,'cf.op',selectedYear), ''),
+    kpiCard('Free Cash Flow', '$'+Math.round(d.cf.fcf/1000*10)/10+'B', getChange(null,'cf.fcf',selectedYear), 'green'),
+    kpiCard('CapEx', '$'+Math.round(Math.abs(d.cf.capex)/1000*10)/10+'B', getChange(null,'cf.capex',selectedYear)!==null?-getChange(null,'cf.capex',selectedYear):null, 'orange'),
+    kpiCard('Investing CF', '$'+Math.round(d.cf.inv/1000*10)/10+'B', null, 'teal'),
+    kpiCard('FCF Margin', pct(d.cf.fcf/d.is.rev*100), null, 'purple'),
+  ].join('');
+
+  // Balance Sheet KPIs
+  const cr = (d.bs.ca / d.bs.cl).toFixed(2);
+  const de = (d.bs.ltd / d.bs.eq).toFixed(2);
+  document.getElementById('bs-kpis').innerHTML = [
+    kpiCard('Total Assets', '$'+Math.round(d.bs.ta/1000*10)/10+'B', getChange(null,'bs.ta',selectedYear), ''),
+    kpiCard('Total Equity', '$'+Math.round(d.bs.eq/1000*10)/10+'B', getChange(null,'bs.eq',selectedYear), 'green'),
+    kpiCard('Cash & Investments', '$'+Math.round(d.bs.tcash/1000*10)/10+'B', getChange(null,'bs.tcash',selectedYear), 'teal'),
+    kpiCard('Long-term Debt', '$'+Math.round(d.bs.ltd/1000*10)/10+'B', getChange(null,'bs.ltd',selectedYear), 'orange'),
+    kpiCard('Current Ratio', cr+'x', null, 'purple'),
+  ].join('');
+}
+
+// ═══════════════════════════════════════════════
+//  INCOME STATEMENT CHARTS
+// ═══════════════════════════════════════════════
+function buildISCharts() {
+  const rev = YEARS.map(y => +(DATA[y].is.rev/1000).toFixed(1));
+  const gp  = YEARS.map(y => +(DATA[y].is.gp/1000).toFixed(1));
+  const ni  = YEARS.map(y => +(DATA[y].is.ni/1000).toFixed(1));
+  const oi  = YEARS.map(y => +(DATA[y].is.oi/1000).toFixed(1));
+
+  makeChart('c-revenue-trend', {
+    type: 'bar',
+    data: {
+      labels: LABELS,
+      datasets: [
+        { label:'Revenue', data: rev, backgroundColor: C.blueA, borderColor: C.blue, borderWidth: 2, borderRadius: 3 },
+        { label:'Gross Profit', data: gp, backgroundColor: C.tealA, borderColor: C.teal, borderWidth: 2, borderRadius: 3 },
+        { label:'Net Income', type:'line', data: ni, borderColor: C.orange, backgroundColor: 'transparent', borderWidth: 2.5, pointRadius: 4, pointBackgroundColor: C.orange, tension: 0.3, yAxisID:'y' },
+      ]
+    },
+    options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{boxWidth:12,padding:14} }, datalabels:{display:false} }, scales:{ y:{ grid:{color:'#F0F0F0'}, ticks:{callback:v=>v+'B'} }, x:{ grid:{display:false} } } }
+  });
+
+  const gmPct = YEARS.map(y => +((DATA[y].is.gp/DATA[y].is.rev)*100).toFixed(1));
+  const omPct = YEARS.map(y => +((DATA[y].is.oi/DATA[y].is.rev)*100).toFixed(1));
+  const nmPct = YEARS.map(y => +((DATA[y].is.ni/DATA[y].is.rev)*100).toFixed(1));
+
+  makeChart('c-margins', {
+    type: 'line',
+    data: {
+      labels: LABELS,
+      datasets: [
+        { label:'Gross Margin', data: gmPct, borderColor: C.blue, backgroundColor: C.blueA, borderWidth: 2.5, fill:true, tension:0.3, pointRadius:3 },
+        { label:'Operating Margin', data: omPct, borderColor: C.teal, backgroundColor: 'transparent', borderWidth: 2.5, fill:false, tension:0.3, pointRadius:3 },
+        { label:'Net Margin', data: nmPct, borderColor: C.orange, backgroundColor: 'transparent', borderWidth: 2.5, fill:false, tension:0.3, pointRadius:3, borderDash:[5,3] },
+      ]
+    },
+    options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{boxWidth:12,padding:14} }, datalabels:{display:false} }, scales:{ y:{ grid:{color:'#F0F0F0'}, ticks:{callback:v=>v+'%'}, min:0, max:80 }, x:{ grid:{display:false} } } }
+  });
+
+  const rd = YEARS.map(y => +(DATA[y].is.rd/1000).toFixed(1));
+  const sm = YEARS.map(y => +(DATA[y].is.sm/1000).toFixed(1));
+  const ga = YEARS.map(y => +(DATA[y].is.ga/1000).toFixed(1));
+
+  makeChart('c-opex', {
+    type: 'bar',
+    data: {
+      labels: LABELS,
+      datasets: [
+        { label:'R&D', data: rd, backgroundColor: C.purple, borderRadius: 2 },
+        { label:'Sales & Marketing', data: sm, backgroundColor: C.blue, borderRadius: 2 },
+        { label:'G&A', data: ga, backgroundColor: C.teal, borderRadius: 2 },
+      ]
+    },
+    options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{boxWidth:10,padding:10} }, datalabels:{display:false} }, scales:{ x:{ stacked:true, grid:{display:false} }, y:{ stacked:true, grid:{color:'#F0F0F0'}, ticks:{callback:v=>v+'B'} } } }
+  });
+
+  const epsD = YEARS.map(y => DATA[y].is.epsD);
+  const epsB = YEARS.map(y => DATA[y].is.epsB);
+
+  makeChart('c-eps', {
+    type: 'bar',
+    data: {
+      labels: LABELS,
+      datasets: [
+        { label:'Basic EPS', data: epsB, backgroundColor: C.blueA, borderColor: C.blue, borderWidth: 1.5, borderRadius: 3 },
+        { label:'Diluted EPS', type:'line', data: epsD, borderColor: C.orange, backgroundColor: 'transparent', borderWidth: 2.5, pointRadius: 4, pointBackgroundColor: C.orange, tension: 0.3 },
+      ]
+    },
+    options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{boxWidth:10,padding:10} }, datalabels:{display:false} }, scales:{ y:{ grid:{color:'#F0F0F0'}, ticks:{callback:v=>'$'+v} }, x:{ grid:{display:false} } } }
+  });
+
+  const revGrowth = YEARS.map((y,i) => {
+    if (i===0) return 0;
+    const prev = DATA[YEARS[i-1]].is.rev;
+    return +((((DATA[y].is.rev - prev)/prev)*100)).toFixed(1);
+  });
+  const oiGrowth = YEARS.map((y,i) => {
+    if (i===0) return 0;
+    const prev = DATA[YEARS[i-1]].is.oi;
+    return +((((DATA[y].is.oi - prev)/prev)*100)).toFixed(1);
+  });
+
+  makeChart('c-growth', {
+    type: 'bar',
+    data: {
+      labels: LABELS,
+      datasets: [
+        { label:'Revenue Growth %', data: revGrowth, backgroundColor: revGrowth.map(v=>v>=0?C.blueA:C.redA), borderColor: revGrowth.map(v=>v>=0?C.blue:C.red), borderWidth: 1.5, borderRadius: 3 },
+        { label:'Operating Income Growth %', type:'line', data: oiGrowth, borderColor: C.teal, backgroundColor: 'transparent', borderWidth: 2, pointRadius: 3, tension: 0.3 },
+      ]
+    },
+    options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{boxWidth:10,padding:10} }, datalabels:{display:false} }, scales:{ y:{ grid:{color:'#F0F0F0'}, ticks:{callback:v=>v+'%'} }, x:{ grid:{display:false} } } }
+  });
+}
+
+// ═══════════════════════════════════════════════
+//  CASH FLOW CHARTS
+// ═══════════════════════════════════════════════
+function buildCFCharts() {
+  const op  = YEARS.map(y => +(DATA[y].cf.op/1000).toFixed(1));
+  const inv = YEARS.map(y => +(DATA[y].cf.inv/1000).toFixed(1));
+  const fin = YEARS.map(y => +(DATA[y].cf.fin/1000).toFixed(1));
+  const fcf = YEARS.map(y => +(DATA[y].cf.fcf/1000).toFixed(1));
+  const capex = YEARS.map(y => +(Math.abs(DATA[y].cf.capex)/1000).toFixed(1));
+
+  makeChart('c-cf-trend', {
+    type: 'bar',
+    data: {
+      labels: LABELS,
+      datasets: [
+        { label:'Operating CF', data: op, backgroundColor: C.blue, borderRadius: 3 },
+        { label:'Investing CF', data: inv, backgroundColor: C.orangeA, borderColor: C.orange, borderWidth: 1.5, borderRadius: 3 },
+        { label:'Financing CF', data: fin, backgroundColor: C.redA, borderColor: C.red, borderWidth: 1.5, borderRadius: 3 },
+      ]
+    },
+    options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{boxWidth:10,padding:10} }, datalabels:{display:false} }, scales:{ y:{ grid:{color:'#F0F0F0'}, ticks:{callback:v=>v+'B'} }, x:{ grid:{display:false} } } }
+  });
+
+  makeChart('c-fcf', {
+    type: 'bar',
+    data: {
+      labels: LABELS,
+      datasets: [
+        { label:'Free Cash Flow', data: fcf, backgroundColor: fcf.map(v=>v>=0?C.green:C.red), borderRadius: 4 },
+      ]
+    },
+    options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false }, datalabels:{display:false} }, scales:{ y:{ grid:{color:'#F0F0F0'}, ticks:{callback:v=>v+'B'} }, x:{ grid:{display:false} } } }
+  });
+
+  makeChart('c-capex', {
+    type: 'line',
+    data: {
+      labels: LABELS,
+      datasets: [
+        { label:'CapEx', data: capex, borderColor: C.orange, backgroundColor: C.orangeA, borderWidth: 2.5, fill:true, tension:0.3, pointRadius:4, pointBackgroundColor: C.orange },
+      ]
+    },
+    options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false }, datalabels:{display:false} }, scales:{ y:{ grid:{color:'#F0F0F0'}, ticks:{callback:v=>'$'+v+'B'} }, x:{ grid:{display:false} } } }
+  });
+
+  const fcfMargin = YEARS.map(y => +((DATA[y].cf.fcf/DATA[y].is.rev)*100).toFixed(1));
+
+  makeChart('c-fcf-margin', {
+    type: 'line',
+    data: {
+      labels: LABELS,
+      datasets: [
+        { label:'FCF Margin %', data: fcfMargin, borderColor: C.purple, backgroundColor: C.purpleA, borderWidth: 2.5, fill:true, tension:0.3, pointRadius:4, pointBackgroundColor: C.purple },
+      ]
+    },
+    options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false }, datalabels:{display:false} }, scales:{ y:{ grid:{color:'#F0F0F0'}, ticks:{callback:v=>v+'%'} }, x:{ grid:{display:false} } } }
+  });
+
+  updateCFDonut();
+}
+
+function updateCFDonut() {
+  const d = DATA[selectedYear].cf;
+  makeChart('c-cf-donut', {
+    type: 'doughnut',
+    data: {
+      labels: ['Operating CF', 'CapEx (abs)', 'Investing (other)', 'Financing (abs)'],
+      datasets: [{
+        data: [
+          Math.abs(d.op),
+          Math.abs(d.capex),
+          Math.max(0, Math.abs(d.inv) - Math.abs(d.capex)),
+          Math.abs(d.fin)
+        ],
+        backgroundColor: [C.blue, C.orange, C.teal, C.red],
+        borderWidth: 2,
+        borderColor: '#fff',
+        hoverOffset: 6
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: '60%',
+      plugins: {
+        legend: { position:'bottom', labels:{boxWidth:10, padding:10, font:{size:10}} },
+        datalabels: {
+          display: true, color:'#fff', font:{weight:'bold',size:10},
+          formatter: (v,ctx) => {
+            const total = ctx.dataset.data.reduce((a,b)=>a+b,0);
+            const pct = (v/total*100).toFixed(0);
+            return pct > 8 ? pct+'%' : '';
+          }
+        }
+      }
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════
+//  BALANCE SHEET CHARTS
+// ═══════════════════════════════════════════════
+function buildBSCharts() {
+  const ta = YEARS.map(y => +(DATA[y].bs.ta/1000).toFixed(1));
+  const tl = YEARS.map(y => +(DATA[y].bs.tl/1000).toFixed(1));
+  const eq = YEARS.map(y => +(DATA[y].bs.eq/1000).toFixed(1));
+  const ltd = YEARS.map(y => +(DATA[y].bs.ltd/1000).toFixed(1));
+  const cash = YEARS.map(y => +(DATA[y].bs.tcash/1000).toFixed(1));
+  const cr = YEARS.map(y => +((DATA[y].bs.ca/DATA[y].bs.cl)).toFixed(2));
+  const de = YEARS.map(y => +((DATA[y].bs.ltd/DATA[y].bs.eq)).toFixed(2));
+
+  makeChart('c-bs-stack', {
+    type: 'bar',
+    data: {
+      labels: LABELS,
+      datasets: [
+        { label:'Stockholders Equity', data: eq, backgroundColor: C.green, borderRadius: 2 },
+        { label:'Total Liabilities', data: tl, backgroundColor: C.blueA, borderColor: C.blue, borderWidth: 1, borderRadius: 2 },
+      ]
+    },
+    options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{boxWidth:10,padding:12} }, datalabels:{display:false} }, scales:{ x:{ stacked:true, grid:{display:false} }, y:{ stacked:true, grid:{color:'#F0F0F0'}, ticks:{callback:v=>v+'B'} } } }
+  });
+
+  makeChart('c-leverage', {
+    type: 'bar',
+    data: {
+      labels: LABELS,
+      datasets: [
+        { label:'Stockholders Equity', data: eq, backgroundColor: C.green, borderRadius: 3 },
+        { label:'Long-term Debt', data: ltd, backgroundColor: C.orangeA, borderColor: C.orange, borderWidth: 1.5, borderRadius: 3 },
+      ]
+    },
+    options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{boxWidth:10,padding:10} }, datalabels:{display:false} }, scales:{ y:{ grid:{color:'#F0F0F0'}, ticks:{callback:v=>v+'B'} }, x:{ grid:{display:false} } } }
+  });
+
+  makeChart('c-cash', {
+    type: 'line',
+    data: {
+      labels: LABELS,
+      datasets: [
+        { label:'Cash & ST Investments', data: cash, borderColor: C.teal, backgroundColor: C.tealA, borderWidth: 2.5, fill:true, tension:0.3, pointRadius:4, pointBackgroundColor: C.teal },
+      ]
+    },
+    options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false }, datalabels:{display:false} }, scales:{ y:{ grid:{color:'#F0F0F0'}, ticks:{callback:v=>'$'+v+'B'} }, x:{ grid:{display:false} } } }
+  });
+
+  makeChart('c-ratios', {
+    type: 'line',
+    data: {
+      labels: LABELS,
+      datasets: [
+        { label:'Current Ratio (x)', data: cr, borderColor: C.blue, backgroundColor: 'transparent', borderWidth: 2.5, tension:0.3, pointRadius:4, pointBackgroundColor: C.blue, yAxisID:'y' },
+        { label:'Debt/Equity (x)', data: de, borderColor: C.red, backgroundColor: 'transparent', borderWidth: 2.5, tension:0.3, pointRadius:4, pointBackgroundColor: C.red, yAxisID:'y2', borderDash:[5,3] },
+      ]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ position:'bottom', labels:{boxWidth:10,padding:10} }, datalabels:{display:false} },
+      scales:{
+        y:{ grid:{color:'#F0F0F0'}, position:'left', ticks:{callback:v=>v+'x'} },
+        y2:{ grid:{display:false}, position:'right', ticks:{callback:v=>v+'x'} },
+        x:{ grid:{display:false} }
+      }
+    }
+  });
+
+  updateBSDonut();
+}
+
+function updateBSDonut() {
+  const d = DATA[selectedYear].bs;
+  const nonCash = d.ca - d.tcash;
+  const nonCurr = d.ta - d.ca;
+  makeChart('c-bs-donut', {
+    type: 'doughnut',
+    data: {
+      labels: ['Cash & Investments', 'Other Current Assets', 'Non-Current Assets'],
+      datasets: [{
+        data: [ d.tcash, Math.max(0,nonCash), Math.max(0,nonCurr) ],
+        backgroundColor: [C.teal, C.blue, C.purple],
+        borderWidth: 2, borderColor: '#fff', hoverOffset: 6
+      }]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false, cutout:'60%',
+      plugins: {
+        legend:{ position:'bottom', labels:{boxWidth:10,padding:10,font:{size:10}} },
+        datalabels: {
+          display:true, color:'#fff', font:{weight:'bold',size:10},
+          formatter:(v,ctx)=>{
+            const total = ctx.dataset.data.reduce((a,b)=>a+b,0);
+            const p = (v/total*100).toFixed(0);
+            return p>8?p+'%':'';
+          }
+        }
+      }
+    }
+  });
+}
+
+function updateDynamicCharts() {
+  updateCFDonut();
+  updateBSDonut();
+}
+
+// ═══════════════════════════════════════════════
+//  TABLES
+// ═══════════════════════════════════════════════
+function buildISTable() {
+  const rows = [
+    { label:'Revenue', key:'is.rev', class:'total' },
+    { label:'Cost of Revenue', key:'is.cor' },
+    { label:'Gross Profit', key:'is.gp', class:'subtotal' },
+    { label:'Research & Development', key:'is.rd' },
+    { label:'Sales & Marketing', key:'is.sm' },
+    { label:'General & Administrative', key:'is.ga' },
+    { label:'Operating Income', key:'is.oi', class:'total' },
+    { label:'Net Income', key:'is.ni', class:'total' },
+    { label:'EPS — Basic', key:'is.epsB', isMoney:false, prefix:'$', dec:2 },
+    { label:'EPS — Diluted', key:'is.epsD', isMoney:false, prefix:'$', dec:2 },
+  ];
+  const maxRev = Math.max(...YEARS.map(y=>DATA[y].is.rev));
+  let html = '<thead><tr><th>Metric</th>' + YEARS.map(y=>`<th>${y}</th>`).join('') + '</tr></thead><tbody>';
+  rows.forEach(r => {
+    const cls = r.class || '';
+    html += `<tr class="${cls}"><td>${r.label}</td>`;
+    YEARS.forEach(y => {
+      const v = getVal(DATA[y], r.key);
+      let display;
+      if (r.prefix) display = r.prefix + v.toFixed(r.dec||2);
+      else display = fmtM(v);
+      const isNeg = v < 0;
+      const barW = r.key==='is.rev' ? Math.round((v/maxRev)*40) : 0;
+      const bar = barW>0 ? `<span class="heat-bar" style="background:${C.blue};width:${barW}px"></span>` : '';
+      html += `<td class="${isNeg?'neg-val':''}">${display}${bar}</td>`;
+    });
+    html += '</tr>';
+  });
+  html += '</tbody>';
+  document.getElementById('is-table').innerHTML = html;
+}
+
+function buildCFTable() {
+  const rows = [
+    { label:'Net Cash — Operating Activities', key:'cf.op', class:'total' },
+    { label:'Capital Expenditures', key:'cf.capex' },
+    { label:'Free Cash Flow', key:'cf.fcf', class:'total' },
+    { label:'Net Cash — Investing Activities', key:'cf.inv' },
+    { label:'Net Cash — Financing Activities', key:'cf.fin' },
+  ];
+  let html = '<thead><tr><th>Metric</th>' + YEARS.map(y=>`<th>${y}</th>`).join('') + '</tr></thead><tbody>';
+  rows.forEach(r => {
+    const cls = r.class || '';
+    html += `<tr class="${cls}"><td>${r.label}</td>`;
+    YEARS.forEach(y => {
+      const v = getVal(DATA[y], r.key);
+      const isNeg = v < 0;
+      html += `<td class="${isNeg?'neg-val':'pos-val'}">${fmtM(v)}</td>`;
+    });
+    html += '</tr>';
+  });
+  html += '</tbody>';
+  document.getElementById('cf-table').innerHTML = html;
+}
+
+function buildBSTable() {
+  const rows = [
+    { label:'ASSETS', class:'section-head' },
+    { label:'Cash & Cash Equivalents', key:'bs.cash' },
+    { label:'Short-term Investments', key:'bs.sti' },
+    { label:'Total Cash & Investments', key:'bs.tcash', class:'subtotal' },
+    { label:'Total Current Assets', key:'bs.ca', class:'subtotal' },
+    { label:'Total Assets', key:'bs.ta', class:'total' },
+    { label:'LIABILITIES & EQUITY', class:'section-head' },
+    { label:'Total Current Liabilities', key:'bs.cl' },
+    { label:'Long-term Debt', key:'bs.ltd' },
+    { label:'Total Liabilities', key:'bs.tl', class:'subtotal' },
+    { label:'Total Stockholders\' Equity', key:'bs.eq', class:'total' },
+  ];
+  let html = '<thead><tr><th>Metric</th>' + YEARS.map(y=>`<th>${y}</th>`).join('') + '</tr></thead><tbody>';
+  rows.forEach(r => {
+    if (r.class==='section-head') {
+      html += `<tr class="section-head"><td colspan="${YEARS.length+1}">${r.label}</td></tr>`;
+      return;
+    }
+    const cls = r.class || '';
+    html += `<tr class="${cls}"><td>${r.label}</td>`;
+    YEARS.forEach(y => {
+      const v = getVal(DATA[y], r.key);
+      html += `<td>${fmtM(v)}</td>`;
+    });
+    html += '</tr>';
+  });
+  html += '</tbody>';
+  document.getElementById('bs-table').innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════
+function init() {
+  buildYearPills();
+  renderAllKPIs();
+  buildISCharts();
+  buildCFCharts();
+  buildBSCharts();
+  buildISTable();
+  buildCFTable();
+  buildBSTable();
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
